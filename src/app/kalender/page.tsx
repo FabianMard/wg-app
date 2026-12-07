@@ -134,6 +134,17 @@ function CalendarView() {
     if (k === "urlaub" && (!endDay || endDay <= selected)) setEndDay(addDays(selected, 6));
     setTimeout(() => titleRef.current?.focus(), 50);
   }
+  /** Datum im Formular ändern – beim Urlaub wandert das Ende mit (gleiche Dauer) */
+  function changeDay(v: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    if (kind === "urlaub" && endDay && endDay > selected) {
+      const days = Math.round((new Date(endDay).getTime() - new Date(selected).getTime()) / 86_400_000);
+      setEndDay(addDays(v, days));
+    }
+    setSelected(v);
+    // Kalender zeigt den Monat des neuen Datums
+    setMonth(new Date(fromISO(v).getFullYear(), fromISO(v).getMonth(), 1));
+  }
   /** Eintrag zum Bearbeiten ins Formular laden */
   function startEdit(ev: CalEvent) {
     const k: Kind = isBirthday(ev) ? "geburtstag" : ev.end_day && ev.end_day > ev.day ? "urlaub" : "termin";
@@ -490,7 +501,7 @@ function CalendarView() {
                 <div className="grid grid-cols-2 gap-2">
                   <label className="min-w-0">
                     <span className="mb-1 block text-[11px] font-medium text-muted">📅 Tag</span>
-                    <span className="flex h-[42px] items-center rounded-xl border border-line bg-bg px-3 text-sm">{formatDate(selected)}</span>
+                    <input type="date" required className={`${inputCls} h-[42px] py-2`} value={selected} onChange={(e) => changeDay(e.target.value)} aria-label="Datum" />
                   </label>
                   <label className="min-w-0">
                     <span className="mb-1 flex items-center justify-between gap-1 whitespace-nowrap text-[11px] font-medium text-muted">
@@ -510,8 +521,8 @@ function CalendarView() {
               {kind === "geburtstag" && (
                 <div className="grid grid-cols-2 gap-2">
                   <label className="min-w-0">
-                    <span className="mb-1 block text-[11px] font-medium text-muted">📅 Tag</span>
-                    <span className="flex h-[42px] items-center rounded-xl border border-line bg-bg px-3 text-sm">{formatDate(selected, { day: "numeric", month: "long" })} · 🔁 jährlich</span>
+                    <span className="mb-1 block text-[11px] font-medium text-muted">📅 Tag · 🔁 jährlich</span>
+                    <input type="date" required className={`${inputCls} h-[42px] py-2`} value={selected} onChange={(e) => changeDay(e.target.value)} aria-label="Geburtstag" />
                   </label>
                   <label className="min-w-0">
                     <span className="mb-1 block text-[11px] font-medium text-muted">🎈 Geburtsjahr (optional)</span>
@@ -526,13 +537,13 @@ function CalendarView() {
               {kind === "urlaub" && (
                 <div className="grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
                   <span className="text-muted">von</span>
-                  <span className="rounded-xl border border-line bg-bg px-3 py-2">{formatDate(selected)}</span>
+                  <input type="date" required className={`${inputCls} py-2`} value={selected} onChange={(e) => changeDay(e.target.value)} aria-label="Von" />
                   <span className="text-muted">bis</span>
                   <input type="date" className={`${inputCls} py-2`} value={endDay} onChange={(e) => setEndDay(e.target.value)} aria-label="Bis (inklusive)" />
                   {endDay > selected && <span className="col-span-2 text-xs text-muted">ganztägig · {Math.round((new Date(endDay).getTime() - new Date(selected).getTime()) / 86_400_000) + 1} Tage</span>}
                 </div>
               )}
-              <p className="mt-1 text-xs text-muted">Anderer Tag? Einfach oben im Kalender antippen.</p>
+              <p className="mt-1 text-xs text-muted">Datum hier ändern – oder einfach oben im Kalender einen Tag antippen.</p>
             </div>
 
             {/* Sichtbarkeit */}
