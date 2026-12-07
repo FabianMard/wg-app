@@ -131,7 +131,7 @@ export default function Putzplan() {
       {!isGuest && <GiveBee onGiven={reloadPraises} />}
       {!isGuest && praises.length > 0 && (
         <>
-          <p className="mb-2 mt-4 text-xs font-medium uppercase tracking-wide text-muted">Zuletzt vergeben</p>
+          <p className="mb-2 mt-4 text-xs font-medium uppercase tracking-wide text-muted">Vergebene Bienchen</p>
           <BeeFeed praises={praises} areas={areas} onChange={reloadPraises} />
         </>
       )}

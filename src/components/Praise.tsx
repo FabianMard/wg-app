@@ -7,6 +7,7 @@ import { useWG } from "@/lib/wg";
 import type { ChoreArea, Praise } from "@/lib/types";
 import { formatDate } from "@/lib/dates";
 import { Avatar, btnCls, Card, inputCls } from "@/components/ui";
+import { MonthFolders } from "./MonthFolders";
 
 /** Anzahl Bienchen, die ein Mitbewohner bekommen hat */
 export function beesOf(praises: Praise[], memberId: string) {
@@ -136,12 +137,9 @@ export function GiveBee({ onGiven, fixedTo }: { onGiven: () => void; fixedTo?: s
 }
 
 /** Die letzten Bienchen: wer hat wem wofür eins gegeben */
-export function BeeFeed({ praises, areas, onChange, limit = 8 }: { praises: Praise[]; areas: ChoreArea[]; onChange: () => void; limit?: number }) {
+export function BeeFeed({ praises, areas, onChange }: { praises: Praise[]; areas: ChoreArea[]; onChange: () => void }) {
   const { member, myId } = useWG();
-  const [all, setAll] = useState(false);
-  const list = [...praises].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const shown = all ? list : list.slice(0, limit);
-  if (!list.length) return null;
+  if (!praises.length) return null;
   const what = (p: Praise) => {
     if (p.kind === "sonstiges") return p.reason ?? "";
     if (p.kind === "todo") return "für ein erledigtes To-do";
@@ -153,10 +151,11 @@ export function BeeFeed({ praises, areas, onChange, limit = 8 }: { praises: Prai
     await supabase.from("praises").delete().eq("id", p.id);
     onChange();
   }
+  // Nach Monaten in Ordnern, der aktuelle Monat ist aufgeklappt
   return (
-    <Card className="divide-y divide-line p-0">
-      {shown.map((p) => (
-        <div key={p.id} className="flex items-start gap-3 px-4 py-2.5">
+    <MonthFolders items={praises} dateOf={(p) => p.created_at} keyOf={(p) => p.id} openNewest
+      render={(p) => (
+        <div className="flex items-start gap-3 px-4 py-2.5">
           <Avatar member={member(p.to_member)} size={28} />
           <div className="min-w-0 flex-1 text-sm">
             <p><b>{member(p.to_member)?.display_name ?? "?"}</b> <span className="text-muted">von {member(p.from_member)?.display_name ?? "?"} · {formatDate(p.created_at.slice(0, 10), { day: "numeric", month: "numeric" })}</span></p>
@@ -166,12 +165,6 @@ export function BeeFeed({ praises, areas, onChange, limit = 8 }: { praises: Prai
             <button onClick={() => remove(p)} className="shrink-0 text-xs text-muted underline hover:text-red-600">zurücknehmen</button>
           )}
         </div>
-      ))}
-      {list.length > limit && (
-        <button onClick={() => setAll(!all)} className="w-full px-4 py-2 text-left text-sm text-muted hover:text-fg">
-          {all ? "Weniger anzeigen" : `Alle ${list.length} anzeigen`}
-        </button>
-      )}
-    </Card>
+      )} />
   );
 }
