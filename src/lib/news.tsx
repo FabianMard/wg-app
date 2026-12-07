@@ -11,7 +11,7 @@ import { useWG } from "./wg";
 
 export type NewsKey =
   | "start" | "putzen" | "einkauf" | "kosten" | "kosten.einreichen"
-  | "kalender" | "kalender.abstimmung" | "lists.todos" | "lists.watchlist" | "lists.musik" | "spiel";
+  | "kalender" | "kalender.abstimmung" | "lists.todos" | "lists.watchlist" | "lists.musik" | "lists.plenum" | "spiel";
 
 /** Woher „neu“ kommt: Tabelle, Zeitspalte, Spalte „wer“ */
 const SOURCES: { key: NewsKey; table: string; time: string; by: string }[] = [
@@ -29,6 +29,7 @@ const SOURCES: { key: NewsKey; table: string; time: string; by: string }[] = [
   { key: "lists.todos", table: "todos", time: "created_at", by: "created_by" },
   { key: "lists.watchlist", table: "watchlist", time: "created_at", by: "added_by" },
   { key: "lists.musik", table: "playlists", time: "created_at", by: "added_by" },
+  { key: "lists.plenum", table: "plenum_topics", time: "created_at", by: "created_by" },
   { key: "spiel", table: "messages", time: "created_at", by: "from_member" },               // Chat (privat an mich + WG-Chat)
 ];
 
@@ -36,7 +37,7 @@ const SOURCES: { key: NewsKey; table: string; time: string; by: string }[] = [
 export const NAV_NEWS: Record<string, NewsKey[]> = {
   "/": ["start"], "/pinnwand": ["start"], "/putzplan": ["putzen"], "/einkauf": ["einkauf"],
   "/kosten": ["kosten", "kosten.einreichen"], "/kalender": ["kalender", "kalender.abstimmung"],
-  "/todos": ["lists.todos", "lists.watchlist", "lists.musik"], "/watchlist": ["lists.watchlist"], "/musik": ["lists.musik"],
+  "/todos": ["lists.todos", "lists.watchlist", "lists.musik", "lists.plenum"], "/watchlist": ["lists.watchlist"], "/musik": ["lists.musik"],
   "/spiel": ["spiel"],
 };
 

@@ -10,6 +10,7 @@ import { computeBalances, suggestTransfers, type Transfer } from "@/lib/balances
 import { euro, formatDate, todayISO } from "@/lib/dates";
 import { Avatar, btnCls, btnGhostCls, Card, DeleteButton, Empty, inputCls, PageTitle, SectionTitle } from "@/components/ui";
 import { CostRequests, useOpenRequestCount } from "@/components/CostRequests";
+import { MonthFolders } from "@/components/MonthFolders";
 
 type Tab = "kosten" | "einreichen";
 
@@ -149,9 +150,9 @@ function CostsView() {
 
       <SectionTitle>Verlauf</SectionTitle>
       {loaded && expenses.length === 0 && <Empty>Noch keine Ausgaben.</Empty>}
-      <div className="space-y-2">
-        {expenses.map((x) => <ExpenseRow key={x.id} x={x} onRemove={() => remove(x)} />)}
-      </div>
+      <MonthFolders items={expenses} dateOf={(x) => x.spent_on} keyOf={(x) => x.id} card={false} openNewest
+        summary={(list) => euro(list.filter((x) => !x.is_settlement).reduce((sum, x) => sum + Number(x.amount), 0))}
+        render={(x) => <ExpenseRow x={x} onRemove={() => remove(x)} />} />
     </>
   );
 }

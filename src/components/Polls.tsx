@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRows, useWG } from "@/lib/wg";
+import { MonthFolders } from "./MonthFolders";
 import { notify } from "@/lib/push";
 import { formatDate, todayISO, addDays } from "@/lib/dates";
 import type { Member, Poll, PollOption, PollVote } from "@/lib/types";
@@ -97,8 +98,9 @@ export function Polls() {
       {closed.length > 0 && (
         <>
           <p className="pt-2 text-xs font-semibold uppercase tracking-wider text-muted">Entschieden</p>
-          {closed.map((p) => <PollCard key={p.id} poll={p} options={options} votes={votes} members={members} myId={myId}
-            onVote={() => {}} onClose={() => {}} onRemove={() => remove(p)} />)}
+          <MonthFolders items={closed} dateOf={(p) => p.closed_at} keyOf={(p) => p.id} card={false}
+            render={(p) => <PollCard poll={p} options={options} votes={votes} members={members} myId={myId}
+              onVote={() => {}} onClose={() => {}} onRemove={() => remove(p)} />} />
         </>
       )}
     </div>

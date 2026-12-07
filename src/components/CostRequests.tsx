@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRows, useWG } from "@/lib/wg";
+import { MonthFolders } from "./MonthFolders";
 import { notify } from "@/lib/push";
 import { euro, formatDate, todayISO } from "@/lib/dates";
 import type { CostRequest } from "@/lib/types";
@@ -38,7 +39,7 @@ export function CostRequests() {
 
   const open = rows.filter((r) => r.status === "offen");
   const toPay = rows.filter((r) => r.status === "freigegeben");
-  const done = rows.filter((r) => r.status === "ausgezahlt" || r.status === "abgelehnt").slice(0, 15);
+  const done = rows.filter((r) => r.status === "ausgezahlt" || r.status === "abgelehnt");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -208,9 +209,10 @@ export function CostRequests() {
       {done.length > 0 && (
         <div className="order-4">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Erledigt</p>
-          <Card className="divide-y divide-line p-0">
-            {done.map((r) => (
-              <div key={r.id} className="flex items-center gap-3 px-3 py-2 text-sm">
+          <MonthFolders items={done} dateOf={(r) => r.paid_out_at ?? r.decided_at ?? r.created_at} keyOf={(r) => r.id}
+            summary={(list) => euro(list.filter((r) => r.status === "ausgezahlt").reduce((sum, r) => sum + Number(r.amount), 0))}
+            render={(r) => (
+              <div className="flex items-center gap-3 px-3 py-2 text-sm">
                 <span className="text-lg">{r.status === "ausgezahlt" ? "💸" : "❌"}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{r.title}</p>
@@ -223,8 +225,7 @@ export function CostRequests() {
                 </div>
                 <span className={`shrink-0 tabular-nums ${r.status === "abgelehnt" ? "text-muted line-through" : "font-semibold"}`}>{euro(r.amount)}</span>
               </div>
-            ))}
-          </Card>
+            )} />
         </div>
       )}
     </div>

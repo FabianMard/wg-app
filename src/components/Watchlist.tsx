@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { notify } from "@/lib/push";
 import { useRows, useWG } from "@/lib/wg";
+import { MonthFolders } from "./MonthFolders";
 import type { WatchItem } from "@/lib/types";
 import { Avatar, btnCls, Card, DeleteButton, Empty, inputCls, SectionTitle } from "@/components/ui";
 
@@ -48,7 +49,9 @@ export function Watchlist() {
     reload();
   }
   async function toggleWatched(w: WatchItem) {
-    await supabase.from("watchlist").update({ watched: !w.watched }).eq("id", w.id);
+    const { error } = await supabase.from("watchlist").update({ watched: !w.watched, watched_at: w.watched ? null : new Date().toISOString() }).eq("id", w.id);
+    // Ohne 031_plenum_archiv.sql gibt es watched_at noch nicht – dann nur abhaken
+    if (error) await supabase.from("watchlist").update({ watched: !w.watched }).eq("id", w.id);
     reload();
   }
   async function remove(w: WatchItem) {
@@ -133,7 +136,7 @@ export function Watchlist() {
           <button onClick={() => setShowWatched(!showWatched)} className="mt-4 w-full text-left">
             <SectionTitle>{showWatched ? "▾" : "▸"} Schon geschaut ({watched.length})</SectionTitle>
           </button>
-          {showWatched && <div className="space-y-2">{watched.map((w) => <Row key={w.id} w={w} />)}</div>}
+          {showWatched && <MonthFolders items={watched} dateOf={(w) => w.watched_at ?? w.created_at} keyOf={(w) => w.id} card={false} render={(w) => <Row w={w} />} />}
         </>
       )}
     </div>

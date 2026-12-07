@@ -61,6 +61,7 @@ export type WatchItem = {
   note: string | null;
   fans: string[];
   watched: boolean;
+  watched_at?: string | null;
   added_by: string | null;
   created_at: string;
 };
@@ -278,4 +279,16 @@ export type NoteReaction = {
   member_id: string;
   emoji: string;
   created_at: string;
+};
+
+export type PlenumTopic = {
+  id: string;
+  household_id: string;
+  title: string;
+  note: string | null;
+  created_by: string | null;
+  created_at: string;
+  done: boolean;
+  done_at: string | null;
+  done_by: string | null;
 };

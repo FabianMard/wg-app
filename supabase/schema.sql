@@ -11,7 +11,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 -- ───────────── Alte Version entfernen ─────────────
-drop table if exists public.bike_ghosts, public.note_reactions, public.chore_overrides, public.game_songs, public.room_pictures, public.cost_requests, public.poll_votes, public.poll_options, public.polls, public.tennis_matches, public.kite_spots, public.push_cron, public.push_subscriptions, public.push_prefs, public.game_scores, public.playlists, public.watchlist, public.messages, public.notes, public.praises, public.chore_checks, public.chore_tasks, public.chore_areas,
+drop table if exists public.plenum_topics, public.bike_ghosts, public.note_reactions, public.chore_overrides, public.game_songs, public.room_pictures, public.cost_requests, public.poll_votes, public.poll_options, public.polls, public.tennis_matches, public.kite_spots, public.push_cron, public.push_subscriptions, public.push_prefs, public.game_scores, public.playlists, public.watchlist, public.messages, public.notes, public.praises, public.chore_checks, public.chore_tasks, public.chore_areas,
   public.chores, public.shopping_items, public.expenses, public.events, public.todos,
   public.members, public.households cascade;
 drop function if exists public.is_member(uuid) cascade;
@@ -1272,6 +1272,35 @@ begin
   return found;
 end $$;
 grant execute on function public.submit_ghost(integer, jsonb, text) to authenticated;
+
+-- ── Plenum-Liste, Watchlist „geschaut am“ (031) ──
+create table if not exists public.plenum_topics (
+  id           uuid primary key default gen_random_uuid(),
+  household_id uuid not null references public.households on delete cascade,
+  title        text not null check (char_length(trim(title)) between 1 and 200),
+  note         text check (note is null or char_length(note) <= 500),
+  created_by   uuid default public.my_member_id() references public.members on delete set null,
+  created_at   timestamptz not null default now(),
+  done         boolean not null default false,
+  done_at      timestamptz,
+  done_by      uuid references public.members on delete set null
+);
+create index if not exists plenum_topics_household on public.plenum_topics (household_id, created_at);
+alter table public.plenum_topics enable row level security;
+drop policy if exists "Plenum nur Mitbewohner" on public.plenum_topics;
+create policy "Plenum nur Mitbewohner" on public.plenum_topics for all
+  using (is_resident(household_id)) with check (is_resident(household_id));
+
+-- Watchlist: Datum „geschaut“ (für die Monatsordner); ältere Einträge bekommen ihr Eintragsdatum
+alter table public.watchlist add column if not exists watched_at timestamptz;
+update public.watchlist set watched_at = created_at where watched and watched_at is null;
+
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'plenum_topics') then
+    alter publication supabase_realtime add table public.plenum_topics;
+  end if;
+end $$;
 
 -- Euer Einladungslink: https://<eure-adresse>/?code=<invite_code>
 select name, invite_code from public.households;

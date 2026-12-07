@@ -9,6 +9,7 @@ import type { ShoppingItem, StoreId } from "@/lib/types";
 import { DEFAULT_SUGGESTIONS, STORES, storeById } from "@/lib/stores";
 import { StoreBadge } from "@/components/StoreBadge";
 import { Checkout } from "@/components/Checkout";
+import { MonthFolders } from "@/components/MonthFolders";
 import { btnCls, btnGhostCls, Card, Check, DeleteButton, Empty, inputCls, PageTitle, SectionTitle } from "@/components/ui";
 
 const fmtAdded = (iso: string) =>
@@ -30,6 +31,7 @@ export default function Einkauf() {
   const [favOverride, setFavOverride] = useState<string[] | null | undefined>(undefined);
 
   const visible = items.filter((i) => !i.archived);
+  const bought = items.filter((i) => i.archived);
   const open = visible.filter((i) => !i.done);
   const done = visible.filter((i) => i.done);
 
@@ -236,6 +238,23 @@ export default function Einkauf() {
           <Card className="divide-y divide-line p-0 opacity-70">
             {done.map((i) => <ItemRow key={i.id} item={i} by={member(i.added_by)?.display_name} onToggle={toggle} onRemove={remove} />)}
           </Card>
+        </>
+      )}
+
+      {/* Schon eingekauft: ausgecheckte Einkäufe nach Monaten */}
+      {bought.length > 0 && (
+        <>
+          <SectionTitle>Schon eingekauft</SectionTitle>
+          <MonthFolders items={bought} dateOf={(i) => i.done_at ?? i.created_at} keyOf={(i) => i.id}
+            render={(i) => (
+              <div className="flex items-center gap-3 px-4 py-2 text-sm">
+                <span className="text-emerald-600">✓</span>
+                <span className="min-w-0 flex-1 truncate">{i.name}</span>
+                <span className="shrink-0 text-xs text-muted">
+                  {member(i.done_by)?.display_name ?? ""}{i.done_at ? ` · ${new Date(i.done_at).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}` : ""} · {storeById(i.store).label}
+                </span>
+              </div>
+            )} />
         </>
       )}
     </>
