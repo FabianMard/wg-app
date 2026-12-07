@@ -69,7 +69,7 @@ export type WatchItem = {
 export type Reading = { title: string; author?: string; progress?: number; url?: string; updated_at?: string };
 
 export type ChoreArea = { id: string; household_id: string; name: string; icon: string; sort: number };
-export type ChoreTask = { id: string; household_id: string; area_id: string; title: string; sort: number };
+export type ChoreTask = { id: string; household_id: string; area_id: string; title: string; sort: number; created_at?: string };
 export type ChoreCheck = {
   id: string;
   household_id: string;

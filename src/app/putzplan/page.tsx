@@ -28,11 +28,11 @@ export default function Putzplan() {
 
   // Reihenfolge: überfällige zuerst, dann meiner, dann der Rest
   const rank = (x: AreaStatus) => (isOverdue(x, start, period) ? 2 : 0) + (x.assignee?.id === myId ? 1 : 0);
-  const current = areaStatuses(areas, tasks, checks, members, period, overrides).sort((a, b) => rank(b) - rank(a));
+  const current = areaStatuses(areas, tasks, checks, members, period, overrides, household.cleaning_start).sort((a, b) => rank(b) - rank(a));
   const overdueCount = current.filter((x) => isOverdue(x, start, period)).length;
   const dayLong = (iso: string) => formatDate(iso, { weekday: "long", day: "numeric", month: "numeric" });
-  const previous = areaStatuses(areas, tasks, checks, members, period - 1, overrides);
-  const next = areaStatuses(areas, tasks, checks, members, period + 1, overrides);
+  const previous = areaStatuses(areas, tasks, checks, members, period - 1, overrides, household.cleaning_start);
+  const next = areaStatuses(areas, tasks, checks, members, period + 1, overrides, household.cleaning_start);
 
   async function toggle(s: AreaStatus, task: ChoreTask) {
     const existing = s.checks.find((c) => c.task_id === task.id);

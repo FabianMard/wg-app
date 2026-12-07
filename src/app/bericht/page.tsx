@@ -56,7 +56,7 @@ export default function Bericht() {
   for (let p = 0; p < 400; p++) {
     const r = periodRange(start, p);
     if (r.due >= to || r.from > today) break;
-    if (r.due >= from) rounds.push({ period: p, due: r.due, running: r.due >= today, statuses: areaStatuses(areas, tasks, checks, members, p, overrides) });
+    if (r.due >= from) rounds.push({ period: p, due: r.due, running: r.due >= today, statuses: areaStatuses(areas, tasks, checks, members, p, overrides, household.cleaning_start) });
   }
   // Verfallene Dienste zählen nicht (weder als erledigt noch als versäumt)
   const areaResults = rounds.filter((r) => !r.running).flatMap((r) => r.statuses.filter((s) => !s.skipped).map((s) => ({ ...s, due: r.due })));

@@ -43,8 +43,8 @@ export function TalkDialog({ target, online, onEmote, onOpenChat, onClose }: {
 
   const [greeting] = useState(() => GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
   const period = currentPeriod(household.cleaning_start);
-  const current = areaStatuses(areas, tasks, checks, members, period, overrides);
-  const previous = period > 0 ? areaStatuses(areas, tasks, checks, members, period - 1, overrides) : [];
+  const current = areaStatuses(areas, tasks, checks, members, period, overrides, household.cleaning_start);
+  const previous = period > 0 ? areaStatuses(areas, tasks, checks, members, period - 1, overrides, household.cleaning_start) : [];
   const myArea = current.find((s) => s.assignee?.id === target.id);
 
   // Was hat die Person erledigt und kann gelobt werden?

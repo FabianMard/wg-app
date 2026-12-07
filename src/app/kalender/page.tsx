@@ -89,10 +89,10 @@ function CalendarView() {
   const statusByPeriod = useMemo(() => {
     const map = new Map<number, AreaStatus[]>();
     return (p: number) => {
-      if (!map.has(p)) map.set(p, p < 0 ? [] : areaStatuses(areas, tasks, checks, members, p, overrides));
+      if (!map.has(p)) map.set(p, p < 0 ? [] : areaStatuses(areas, tasks, checks, members, p, overrides, household.cleaning_start));
       return map.get(p)!;
     };
-  }, [areas, tasks, checks, members, overrides]);
+  }, [areas, tasks, checks, members, overrides, household.cleaning_start]);
 
   const eventsOn = (iso: string): Occurrence[] => occurrencesOn(events, iso);
   // Ende der Putzwoche (Sonntag) markieren

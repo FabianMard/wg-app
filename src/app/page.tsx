@@ -29,7 +29,7 @@ function ResidentHome() {
   const notYet = beforeStart(household.cleaning_start);
   const range = periodRange(household.cleaning_start, period);
   const phase = phaseOf(household.cleaning_start, period);
-  const roundNow = areaStatuses(areas, tasks, checks, members, period, overrides);
+  const roundNow = areaStatuses(areas, tasks, checks, members, period, overrides, household.cleaning_start);
   const mine = roundNow.filter((s) => s.assignee?.id === myId);
   const handedOff = roundNow.filter((s) => s.original?.id === myId);
   const openItems = items.filter((i) => !i.done && !i.archived);

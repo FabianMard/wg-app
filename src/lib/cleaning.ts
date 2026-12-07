@@ -43,9 +43,13 @@ export type AreaStatus = {
 export function areaStatuses(
   areas: ChoreArea[], tasks: ChoreTask[], checks: ChoreCheck[], members: Member[], period: number,
   overrides: ChoreOverride[] = [],
+  start?: string,
 ): AreaStatus[] {
+  // Eine Teilaufgabe zählt erst ab der Runde, in der sie hinzugefügt wurde – frühere Runden bleiben, wie sie waren
+  const roundEnd = start ? fromISO(addDays(periodRange(start, period).end, 1)).getTime() : Infinity;
+  const existed = (t: ChoreTask) => !t.created_at || new Date(t.created_at).getTime() < roundEnd;
   return [...areas].sort((a, b) => a.sort - b.sort).map((area, i) => {
-    const t = tasks.filter((x) => x.area_id === area.id).sort((a, b) => a.sort - b.sort);
+    const t = tasks.filter((x) => x.area_id === area.id && existed(x)).sort((a, b) => a.sort - b.sort);
     const c = checks.filter((x) => x.area_id === area.id && x.period === period && t.some((tt) => tt.id === x.task_id));
     const planned = assigneeFor(i, period, members);
     const o = overrides.find((x) => x.area_id === area.id && x.period === period);
