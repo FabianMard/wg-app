@@ -10,10 +10,11 @@ import { formatDate } from "@/lib/dates";
 import { Avatar, Card, Check, DeleteButton, inputCls, PageTitle, SectionTitle } from "@/components/ui";
 import { BeeFeed, Bees, beesOf, GiveBee, PraiseButton } from "@/components/Praise";
 import { notify } from "@/lib/push";
+import { MonthFolders } from "@/components/MonthFolders";
 
 export default function Putzplan() {
   useMarkSeen("putzen");
-  const { household, members, myId, isGuest } = useWG();
+  const { household, members, myId, isGuest, member } = useWG();
   const { rows: areas } = useRows<ChoreArea>("chore_areas", "sort");
   const { rows: tasks, reload: reloadTasks } = useRows<ChoreTask>("chore_tasks", "sort");
   const { rows: checks, reload: reloadChecks } = useRows<ChoreCheck>("chore_checks", "done_at");
@@ -32,6 +33,10 @@ export default function Putzplan() {
   const overdueCount = current.filter((x) => isOverdue(x, start, period)).length;
   const dayLong = (iso: string) => formatDate(iso, { weekday: "long", day: "numeric", month: "numeric" });
   const previous = areaStatuses(areas, tasks, checks, members, period - 1, overrides, household.cleaning_start);
+  // Alle vergangenen Runden (neueste zuerst) – für die Monatsordner
+  const pastRounds = notYet ? [] : Array.from({ length: period }, (_, i) => period - 1 - i).map((p) => ({
+    period: p, range: periodRange(start, p), statuses: areaStatuses(areas, tasks, checks, members, p, overrides, household.cleaning_start),
+  }));
   const next = areaStatuses(areas, tasks, checks, members, period + 1, overrides, household.cleaning_start);
 
   async function toggle(s: AreaStatus, task: ChoreTask) {
@@ -117,6 +122,47 @@ export default function Putzplan() {
           </span>
         ))}
       </Card>
+
+      {pastRounds.length > 0 && (
+        <>
+          <SectionTitle>Alle bisherigen Runden</SectionTitle>
+          <MonthFolders items={pastRounds} dateOf={(r) => r.range.due} keyOf={(r) => String(r.period)}
+            summary={(list) => { const all = list.flatMap((r) => r.statuses.filter((x) => !x.skipped)); return `${all.filter((x) => x.done).length}/${all.length} ✓`; }}
+            render={(r) => (
+              <div className="px-4 py-2.5">
+                <p className="mb-1 text-xs font-semibold text-muted">Putzwoche {formatDate(r.range.from, { day: "numeric", month: "numeric" })} – {formatDate(r.range.due, { day: "numeric", month: "numeric" })}</p>
+                <div className="space-y-1">
+                  {r.statuses.map((x) => (
+                    <div key={x.area.id}>
+                    <div className="flex items-center gap-2 text-sm">
+                      <span>{x.area.icon}</span>
+                      <span className="w-24 truncate">{x.area.name}</span>
+                      <Avatar member={x.assignee} size={18} />
+                      <span className="min-w-0 flex-1 truncate text-muted">{x.assignee?.display_name}{x.original ? ` (für ${x.original.display_name})` : ""}</span>
+                      <span className={`shrink-0 text-xs font-medium ${x.skipped ? "text-muted" : x.done ? "text-emerald-600" : "text-red-600"}`}>
+                        {x.skipped ? "⏭️ verfallen" : x.done ? "✓ erledigt" : `✗ ${x.doneCount}/${x.tasks.length}`}
+                      </span>
+                    </div>
+                    {/* Was wurde geputzt, was nicht? */}
+                    {!x.skipped && x.tasks.length > 0 && (
+                      <div className="mb-1.5 ml-7 mt-0.5 flex flex-wrap gap-1">
+                        {x.tasks.map((t) => {
+                          const c = x.checks.find((k) => k.task_id === t.id);
+                          return (
+                            <span key={t.id} className={`rounded-full px-2 py-0.5 text-[11px] ${c ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300" : "bg-red-500/10 text-red-700 dark:text-red-300"}`}>
+                              {c ? "✓" : "✗"} {t.title}{c && c.done_by && c.done_by !== x.assignee?.id ? ` (${member(c.done_by)?.display_name ?? "?"})` : ""}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )} />
+        </>
+      )}
 
       <SectionTitle>Fleißige Bienchen</SectionTitle>
       <Card className="mb-3 flex flex-wrap gap-4">
